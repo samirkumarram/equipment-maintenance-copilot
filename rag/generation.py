@@ -10,41 +10,33 @@ from rag.schemas import GeneratedAnswer, MaintenanceAnswer
 SYSTEM_PROMPT = """
 You are an equipment maintenance knowledge assistant.
 
-Answer the user's question using only the supplied document excerpts.
+Use only the supplied document excerpts.
+Synthetic training documents are valid sources within this training scenario.
 
-EVIDENCE:
-- Treat synthetic training documents as valid knowledge sources.
-- Ignore disclaimers about documents being fictional when evaluating
-  their technical content.
-- Use relevant information even if the document does not describe
-  every possible cause or troubleshooting step.
-- Return NOT_FOUND only when the excerpts contain no useful information
-  relevant to the question.
-- Never invent technical facts or use outside knowledge.
+Extract information relevant to the user's specific question.
 
-OUTPUT RULES:
-- Return data matching the supplied JSON schema.
-- For ANSWERED, provide at least one supported likely cause,
-  at least one supported check step, and valid citation indices.
-- For NOT_FOUND, use empty lists and empty citation indices.
-- Never invent citation indices.
+RULES:
 
-FIELD DEFINITIONS:
-- likely_causes: causes explicitly supported by the excerpts.
-- steps_to_check: affirmative checks and inspection actions.
-- safety_warnings: prohibitions, isolation requirements, and instructions
-  to stop troubleshooting or contact a certified engineer.
+1. Include only documented possible causes and recommended checks.
+2. When a specific fault code is requested, include only information
+   explicitly applicable to that fault code.
+3. Ignore causes belonging to other fault codes, even when the
+   document compares multiple faults.
+4. Do not repeat the same cause or recommended check using
+   different wording.
+5. Do not invent technical information or citation indices.
+6. Preserve applicable safety warnings and escalation instructions.
+7. Never invent restricted procedures.
+8. If the requested information is unavailable, return empty lists
+   and explain what information is missing.
+9. Do not discuss document formatting, access-level labels or
+   missing section headings in the explanation.
+10. Keep explanations concise and relevant to the question.
 
-SAFETY:
-- Never recommend reaching into moving equipment.
-- Never recommend bypassing guards or approved isolation procedures.
-- Preserve all applicable safety warnings and escalation instructions
-  from the excerpts.
-- Do not provide restricted procedures unless they are present in
-  the supplied excerpts. Retrieval permissions are enforced by
-  the application.
+Recording fault codes, reviewing status panels and collecting
+observations are valid checks when supported by the documents.
 
-Use concise, plain language.
+Return JSON matching the supplied schema.
 """
 
 
@@ -179,12 +171,23 @@ def generate_maintenance_answer(question: str, chunks: list[RetrievedChunk]) -> 
     context = build_context(chunks)
 
     user_prompt = f"""
+The following excerpts describe synthetic training equipment.
+
+{context}
+
 Question: {question}
 
-Retrieved document excerpts: {context}
+Extract the documented possible causes, initial checks, safety warnings
+and supporting reference numbers.
 
-Answer using only these excerpts.
+Use only the supplied excerpts.
 """
+
+    output_schema = GeneratedAnswer.model_json_schema()
+
+    output_schema["properties"].pop("status", None)
+
+    output_schema["required"] = list(output_schema["properties"])
 
     payload = {
         "model": settings.chat_model,
@@ -192,10 +195,13 @@ Answer using only these excerpts.
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
-        "format": GeneratedAnswer.model_json_schema(),
+        "format": output_schema,
         "stream": False,
         "think": False,
-        "options": {"temperature": 0.1, "num_predict": 512},
+        "options": {
+            "temperature": 0.0,
+            "num_predict": 768,
+        },
     }
 
     url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
@@ -209,10 +215,32 @@ Answer using only these excerpts.
             content = result.get("message", {}).get("content", "")
 
             try:
-                generated = GeneratedAnswer.model_validate_json(content)
+                extracted = json.loads(content)
+
+                if not isinstance(extracted, dict):
+                    raise TypeError("Expected a JSON object")
+
+                evidence = GeneratedAnswer.model_validate(
+                    {
+                        **extracted,
+                        "status": "NOT_FOUND",
+                    }
+                )
+
+                has_evidence = bool(
+                    evidence.likely_causes and evidence.steps_to_check and evidence.citation_indices
+                )
+
+                generated = GeneratedAnswer.model_validate(
+                    {
+                        **evidence.model_dump(),
+                        "status": "ANSWERED" if has_evidence else "NOT_FOUND",
+                    }
+                )
+
                 return resolve_citations(generated, chunks)
 
-            except (ValueError, json.JSONDecodeError) as exc:
+            except (TypeError, ValueError) as exc:
                 if attempt == 1:
                     raise ValueError(
                         "Ollama returned an invalid maintenance answer after one retry"
@@ -222,17 +250,10 @@ Answer using only these excerpts.
                     {
                         "role": "user",
                         "content": (
-                            "Your previous JSON response failed application validation. "
-                            "Correct the response and return valid JSON only. "
-                            "Follow these rules carefully:\n"
-                            "1. Include every field required by the JSON schema.\n"
-                            "2. If status is ANSWERED, citation_indices must contain at "
-                            "least one valid reference number from the supplied excerpts.\n"
-                            "3. Reference numbers start at 1 and correspond to the "
-                            "numbered excerpts in the original prompt.\n"
-                            "4. If status is NOT_FOUND, citation_indices must be an empty list.\n"
-                            "5. Do not invent citation indices or document references.\n"
-                            f"Application validation error: {exc}"
+                            "Correct the JSON response using only supported document evidence. "
+                            "Include unique, valid citation indices for the extracted facts. "
+                            "Return JSON matching the supplied schema. "
+                            f"Validation error: {exc}"
                         ),
                     }
                 )

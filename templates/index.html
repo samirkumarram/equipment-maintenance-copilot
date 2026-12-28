@@ -4,24 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Equipment Maintenance Copilot</title>
+
     <link rel="stylesheet" href="/static/styles.css">
+
+    <style>
+        .dashboard-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dashboard-loading .loading-spinner {
+            border-color: #dbe7ff;
+            border-top-color: var(--blue);
+        }
+
+        button .button-text,
+        button .button-loading,
+        button .loading-spinner {
+            margin-left: 0;
+            font-size: inherit;
+        }
+
+        .request-error {
+            padding: 12px;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 8px;
+            color: #be123c;
+            font-size: 13px;
+        }
+    </style>
 </head>
 
 <body>
+
     <header class="topbar">
         <div class="topbar-inner">
+
             <div class="brand">
                 <div class="brand-mark">EC</div>
+
                 <div>
                     <h1>Equipment Maintenance Copilot</h1>
                     <p>Industrial Maintenance Operations</p>
                 </div>
             </div>
+
             <div class="system-status">
                 <span class="status-dot"></span>
                 Local Demo Environment
             </div>
+
         </div>
     </header>
 
@@ -30,148 +66,492 @@
         <section class="page-heading">
             <div>
                 <p class="eyebrow">MAINTENANCE WORKSPACE</p>
+
                 <h2>Operations Overview</h2>
+
                 <p class="page-description">
                     Troubleshoot equipment, review asset history and support maintenance decisions.
                 </p>
             </div>
         </section>
 
+        <!-- Session Configuration -->
+
         <section class="context-panel">
+
             <div class="section-heading">
                 <div>
                     <h3>Session Configuration</h3>
                     <p>Select the plant and operational role for this session.</p>
                 </div>
+
                 <span class="context-tag">ACTIVE SESSION</span>
             </div>
 
-            <form method="get" action="/">
+            <form id="session-form" method="get" action="/">
+
                 <div class="form-row">
+
                     <div class="form-field">
+
                         <label for="plant">Plant location</label>
+
                         <select id="plant" name="plant">
-                            <option value="PUNE" {% if plant=="PUNE" %}selected{% endif %}>Pune</option>
-                            <option value="CHENNAI" {% if plant=="CHENNAI" %}selected{% endif %}>Chennai</option>
+
+                            <option value="PUNE"
+                                {% if plant == "PUNE" %}selected{% endif %}>
+                                Pune
+                            </option>
+
+                            <option value="CHENNAI"
+                                {% if plant == "CHENNAI" %}selected{% endif %}>
+                                Chennai
+                            </option>
+
                         </select>
+
                     </div>
 
                     <div class="form-field">
+
                         <label for="role">Operational role</label>
+
                         <select id="role" name="role">
-                            <option value="TECHNICIAN" {% if role=="TECHNICIAN" %}selected{% endif %}>Technician
+
+                            <option value="TECHNICIAN"
+                                {% if role == "TECHNICIAN" %}selected{% endif %}>
+                                Technician
                             </option>
-                            <option value="CERTIFIED_ENGINEER" {% if role=="CERTIFIED_ENGINEER" %}selected{% endif %}>
-                                Certified Engineer</option>
-                            <option value="SUPERVISOR" {% if role=="SUPERVISOR" %}selected{% endif %}>Maintenance
-                                Supervisor</option>
+
+                            <option value="CERTIFIED_ENGINEER"
+                                {% if role == "CERTIFIED_ENGINEER" %}selected{% endif %}>
+                                Certified Engineer
+                            </option>
+
+                            <option value="SUPERVISOR"
+                                {% if role == "SUPERVISOR" %}selected{% endif %}>
+                                Maintenance Supervisor
+                            </option>
+
                         </select>
+
                     </div>
 
                     <div class="form-action">
-                        <button type="submit">Apply Configuration</button>
+
+                        <button type="submit">
+
+                            <span class="button-text">
+                                Apply Configuration
+                            </span>
+
+                            <span class="button-loading">
+                                <span class="loading-spinner"
+                                      aria-hidden="true"></span>
+
+                                Applying settings…
+                            </span>
+
+                        </button>
+
                     </div>
+
                 </div>
+
             </form>
+
         </section>
 
         <div class="workspace-heading">
             <h3>Maintenance Tools</h3>
-            <p>Choose a tool to work with equipment and maintenance information.</p>
+
+            <p>
+                Choose a tool to work with equipment and maintenance information.
+            </p>
         </div>
 
         <div class="feature-grid">
 
+            <!-- Maintenance Assistant -->
+
             <section class="feature-card assistant-panel">
+
                 <div class="card-heading">
                     <div class="card-icon">AI</div>
                     <span class="card-category">KNOWLEDGE ASSISTANT</span>
                 </div>
+
                 <h3>Maintenance Assistant</h3>
-                <p>Ask questions about machine faults, troubleshooting guides and maintenance procedures.</p>
 
-                <form class="tool-form" hx-post="/ui/ask" hx-target="#answer-result" hx-swap="innerHTML">
+                <p>
+                    Ask questions about machine faults, troubleshooting guides
+                    and maintenance procedures.
+                </p>
+
+                <form class="tool-form"
+                      hx-post="/ui/ask"
+                      hx-target="#answer-result"
+                      hx-swap="innerHTML"
+                      hx-disabled-elt="find button"
+                      hx-sync="this:drop">
+
                     <label for="question">Describe the problem</label>
-                    <textarea id="question" name="question" rows="4" maxlength="2000"
-                        placeholder="Example: What should I check for an E-41 fault on the FX-200 filler?"
-                        required></textarea>
 
-                    <input type="hidden" name="plant" value="{{ plant }}">
-                    <input type="hidden" name="role" value="{{ role }}">
+                    <textarea id="question"
+                              name="question"
+                              rows="4"
+                              maxlength="2000"
+                              placeholder="Example: What should I check for an E-41 fault on the FX-200 filler?"
+                              required></textarea>
 
-                    <button type="submit">Ask Assistant <span aria-hidden="true">→</span></button>
+                    <input type="hidden"
+                           name="plant"
+                           value="{{ plant }}">
+
+                    <input type="hidden"
+                           name="role"
+                           value="{{ role }}">
+
+                    <button type="submit">
+
+                        <span class="button-text">
+                            Ask Assistant
+                            <span aria-hidden="true">→</span>
+                        </span>
+
+                        <span class="button-loading">
+                            <span class="loading-spinner"
+                                  aria-hidden="true"></span>
+
+                            Preparing answer…
+                        </span>
+
+                    </button>
+
                 </form>
 
+                <div class="assistant-progress" role="status">
+
+                    <p>
+                        Searching maintenance documents and preparing your answer…
+                    </p>
+
+                    <div class="progress-track"></div>
+
+                </div>
+
                 <div id="answer-result" aria-live="polite"></div>
+
             </section>
 
+
+            <!-- Asset History -->
+
             <section class="feature-card">
+
                 <div class="card-heading">
                     <div class="card-icon">AH</div>
                     <span class="card-category">EQUIPMENT RECORDS</span>
                 </div>
+
                 <h3>Asset History</h3>
-                <p>Review previous equipment faults, completed work orders and recurring failure patterns.</p>
 
-                <form class="tool-form" hx-get="/ui/assets/history" hx-target="#asset-history-result"
-                    hx-swap="innerHTML">
+                <p>
+                    Review previous equipment faults, completed work orders
+                    and recurring failure patterns.
+                </p>
+
+                <form class="tool-form"
+                      hx-get="/ui/assets/history"
+                      hx-target="#asset-history-result"
+                      hx-swap="innerHTML"
+                      hx-disabled-elt="find button"
+                      hx-sync="this:drop">
+
                     <label for="asset_id">Asset ID</label>
-                    <input type="text" id="asset_id" name="asset_id" placeholder="e.g. PUNE-FILLER-02" required>
 
-                    <input type="hidden" name="plant" value="{{ plant }}">
+                    <input type="text"
+                           id="asset_id"
+                           name="asset_id"
+                           placeholder="e.g. PUNE-FILLER-02"
+                           required>
 
-                    <button type="submit">View Asset History <span aria-hidden="true">→</span></button>
+                    <input type="hidden"
+                           name="plant"
+                           value="{{ plant }}">
+
+                    <button type="submit">
+
+                        <span class="button-text">
+                            View Asset History
+                            <span aria-hidden="true">→</span>
+                        </span>
+
+                        <span class="button-loading">
+                            <span class="loading-spinner"
+                                  aria-hidden="true"></span>
+
+                            Loading asset history…
+                        </span>
+
+                    </button>
+
                 </form>
 
-                <div id="asset-history-result"></div>
+                <div id="asset-history-result"
+                     aria-live="polite"></div>
+
             </section>
 
+
+            <!-- Machine Photo Extraction -->
+
             <section class="feature-card">
+
                 <div class="card-heading">
                     <div class="card-icon">VI</div>
                     <span class="card-category">VISION EXTRACTION</span>
                 </div>
+
                 <h3>Machine Photo Extraction</h3>
-                <p>Upload a machine nameplate or error-display photo to identify its model and fault code.</p>
 
-                <form class="tool-form" hx-post="/ui/images/extract" hx-encoding="multipart/form-data"
-                    hx-target="#image-extraction-result" hx-swap="innerHTML">
+                <p>
+                    Upload a machine nameplate or error-display photo
+                    to identify its model and fault code.
+                </p>
+
+                <form class="tool-form"
+                      hx-post="/ui/images/extract"
+                      hx-encoding="multipart/form-data"
+                      hx-target="#image-extraction-result"
+                      hx-swap="innerHTML"
+                      hx-disabled-elt="find button"
+                      hx-sync="this:drop">
+
                     <label for="machine_image">Machine image</label>
-                    <input type="file" id="machine_image" name="image" accept="image/jpeg,image/png,image/webp"
-                        required>
 
-                    <button type="submit">Extract Details <span aria-hidden="true">→</span></button>
+                    <input type="file"
+                           id="machine_image"
+                           name="image"
+                           accept="image/jpeg,image/png,image/webp"
+                           required>
+
+                    <button type="submit">
+
+                        <span class="button-text">
+                            Extract Details
+                            <span aria-hidden="true">→</span>
+                        </span>
+
+                        <span class="button-loading">
+                            <span class="loading-spinner"
+                                  aria-hidden="true"></span>
+
+                            Analysing image…
+                        </span>
+
+                    </button>
+
                 </form>
 
-                <div id="image-extraction-result"></div>
+                <div id="image-extraction-result"
+                     aria-live="polite"></div>
+
             </section>
 
+
+            <!-- Supervisor Dashboard -->
+
             {% if role == "SUPERVISOR" %}
+
             <section class="feature-card dashboard-card">
+
                 <div class="card-heading">
                     <div class="card-icon">SD</div>
                     <span class="card-category">SUPERVISOR VIEW</span>
                 </div>
-                <h3>Supervisor Dashboard</h3>
-                <p>Review recurring equipment faults and available maintenance performance information.</p>
 
-                <div id="supervisor-dashboard" hx-get="/ui/supervisor/dashboard?plant={{ plant }}" hx-trigger="load"
-                    hx-swap="innerHTML">
-                    <p class="loading-message">Loading supervisor dashboard...</p>
+                <h3>Supervisor Dashboard</h3>
+
+                <p>
+                    Review recurring equipment faults and available
+                    maintenance performance information.
+                </p>
+
+                <div id="supervisor-dashboard"
+                     hx-get="/ui/supervisor/dashboard?plant={{ plant }}"
+                     hx-trigger="load"
+                     hx-swap="innerHTML"
+                     aria-live="polite">
+
+                    <p class="loading-message dashboard-loading"
+                       role="status">
+
+                        <span class="loading-spinner"
+                              aria-hidden="true"></span>
+
+                        Loading supervisor dashboard…
+
+                    </p>
+
                 </div>
+
             </section>
+
             {% endif %}
 
         </div>
 
+
+        <!-- Footer -->
+
         <footer class="page-footer">
+
             Equipment Maintenance Copilot <span>•</span>
+
             Developed by Samir Kumar Ram <span>•</span>
+
             Maintenance Support Workspace
+
         </footer>
+
     </main>
 
+
+    <!-- HTMX -->
+
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+
+    <!-- Loading State and Error Handling -->
+
+    <script>
+
+        const sessionForm = document.getElementById("session-form");
+        const sessionButton = sessionForm.querySelector("button");
+
+        // Loading animation for Apply Configuration
+
+        sessionForm.addEventListener("submit", function (event) {
+
+            if (sessionButton.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            sessionForm.classList.add("htmx-request");
+            sessionButton.disabled = true;
+
+        });
+
+
+        // Restore configuration button when returning to the page
+
+        window.addEventListener("pageshow", function () {
+
+            sessionForm.classList.remove("htmx-request");
+            sessionButton.disabled = false;
+
+        });
+
+
+        // Result containers managed by HTMX
+
+        const resultContainers = new Set([
+            "answer-result",
+            "asset-history-result",
+            "image-extraction-result",
+            "supervisor-dashboard"
+        ]);
+
+
+        // Before sending an HTMX request
+
+        document.body.addEventListener("htmx:beforeRequest", function (event) {
+
+            const target = event.detail.target;
+
+            if (!target || !resultContainers.has(target.id)) {
+                return;
+            }
+
+            target.setAttribute("aria-busy", "true");
+
+            // Remove previous results.
+            // Preserve the supervisor dashboard loading message.
+
+            if (target.id !== "supervisor-dashboard") {
+                target.replaceChildren();
+            }
+
+        });
+
+
+        // After an HTMX request is completed
+
+        document.body.addEventListener("htmx:afterRequest", function (event) {
+
+            const target = event.detail.target;
+
+            if (!target || !resultContainers.has(target.id)) {
+                return;
+            }
+
+            target.setAttribute("aria-busy", "false");
+
+            const status = event.detail.xhr.status;
+
+            if (event.detail.failed || status === 0) {
+
+                let message =
+                    "Unable to complete the request. Please try again.";
+
+                if (status === 0) {
+
+                    message =
+                        "Unable to connect to the server. Please check whether the application is running.";
+
+                } else if (status === 404) {
+
+                    message =
+                        "The requested resource was not found. Please verify your input and selected plant.";
+
+                } else if (status === 413) {
+
+                    message =
+                        "The uploaded image is too large. Please upload an image smaller than 10 MB.";
+
+                } else if (status === 422) {
+
+                    message =
+                        "Invalid input. Please check the required fields.";
+
+                } else if (status === 502) {
+
+                    message =
+                        "A dependent service is unavailable. Please check the CMMS or Ollama service.";
+
+                } else if (status >= 500) {
+
+                    message =
+                        "A server error occurred. Please try again.";
+
+                }
+
+                const errorMessage = document.createElement("p");
+
+                errorMessage.className = "request-error";
+                errorMessage.setAttribute("role", "alert");
+                errorMessage.textContent = message;
+
+                target.replaceChildren(errorMessage);
+
+            }
+
+        });
+
+    </script>
+
 </body>
 
 </html>
