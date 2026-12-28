@@ -1,5 +1,32 @@
 [project]
 name = "equipment-maintenance-copilot"
 version = "0.1.0"
+description = "Permission-aware AI assistant for equipment maintenance"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "pydantic-settings",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "pgvector",
+    "httpx",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.37",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

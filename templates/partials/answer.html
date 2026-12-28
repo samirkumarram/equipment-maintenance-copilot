@@ -1,0 +1,46 @@
+<section class="answer-panel" aria-live="polite">
+    <h2>Maintenance Guidance</h2>
+
+    {% if answer.status == "NOT_FOUND" %}
+        <h3>Information not found</h3>
+        <p>{{ answer.explanation }}</p>
+        <p>Escalate this question to a qualified maintenance engineer.</p>
+    {% else %}
+        <h3>Likely Causes</h3>
+        <ul>
+            {% for cause in answer.likely_causes %}
+                <li>{{ cause }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Recommended Checks</h3>
+        <ol>
+            {% for step in answer.steps_to_check %}
+                <li>{{ step }}</li>
+            {% endfor %}
+        </ol>
+
+        {% if answer.safety_warnings %}
+            <h3>Safety Warnings</h3>
+            <ul>
+                {% for warning in answer.safety_warnings %}
+                    <li>{{ warning }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h3>Sources</h3>
+        <ul>
+            {% for citation in answer.citations %}
+                <li>
+                    {{ citation.document_title }} — {{ citation.section }}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if answer.explanation %}
+            <h3>Additional Explanation</h3>
+            <p>{{ answer.explanation }}</p>
+        {% endif %}
+    {% endif %}
+</section>

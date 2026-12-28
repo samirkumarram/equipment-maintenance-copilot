@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Filler FX-200 Troubleshooting Guide",
+    "document_type": "TROUBLESHOOTING",
+    "machine_model": "FX-200",
+    "section": "Section 1 - Fault E-41",
+    "plant": "PUNE",
+    "access_level": "GENERAL",
+    "content_file": "document_01.md"
+  },
+  {
+    "title": "Boiler BOILER-100 Restricted Safety Procedure",
+    "document_type": "SOP",
+    "machine_model": "BOILER-100",
+    "section": "Section 1 - Controlled Access and LOTO",
+    "plant": "PUNE",
+    "access_level": "RESTRICTED",
+    "content_file": "document_02.md"
+  },
+  {
+    "title": "Chennai Filler FX-200 General Inspection Guide",
+    "document_type": "MANUAL",
+    "machine_model": "FX-200",
+    "section": "Section 1 - Routine Visual Inspection",
+    "plant": "CHENNAI",
+    "access_level": "GENERAL",
+    "content_file": "document_03.md"
+  },
+  {
+    "title": "FX-200 Troubleshooting Guide - Fault E-42",
+    "document_type": "TROUBLESHOOTING",
+    "machine_model": "FX-200",
+    "section": "Section 2 - Fault E-42",
+    "plant": "PUNE",
+    "access_level": "GENERAL",
+    "content_file": "document_04.md"
+  },
+  {
+    "title": "FX-200 Restricted Maintenance Access SOP",
+    "document_type": "SOP",
+    "machine_model": "FX-200",
+    "section": "Section 3 - Restricted Maintenance Governance",
+    "plant": "PUNE",
+    "access_level": "RESTRICTED",
+    "content_file": "document_05.md"
+  },
+  {
+    "title": "BOILER-100 General Inspection Manual",
+    "document_type": "MANUAL",
+    "machine_model": "BOILER-100",
+    "section": "Section 2 - Routine Condition Monitoring",
+    "plant": "CHENNAI",
+    "access_level": "GENERAL",
+    "content_file": "document_06.md"
+  },
+  {
+    "title": "BOILER-100 Troubleshooting Guide - Fault B-07",
+    "document_type": "TROUBLESHOOTING",
+    "machine_model": "BOILER-100",
+    "section": "Section 3 - Fault B-07",
+    "plant": "PUNE",
+    "access_level": "GENERAL",
+    "content_file": "document_07.md"
+  },
+  {
+    "title": "CONVEYOR-300 General Inspection Manual",
+    "document_type": "MANUAL",
+    "machine_model": "CONVEYOR-300",
+    "section": "Section 1 - Conveyor Condition Inspection",
+    "plant": "PUNE",
+    "access_level": "GENERAL",
+    "content_file": "document_08.md"
+  },
+  {
+    "title": "CONVEYOR-300 Troubleshooting Guide - Fault C-12",
+    "document_type": "TROUBLESHOOTING",
+    "machine_model": "CONVEYOR-300",
+    "section": "Section 2 - Fault C-12",
+    "plant": "CHENNAI",
+    "access_level": "GENERAL",
+    "content_file": "document_09.md"
+  },
+  {
+    "title": "CONVEYOR-300 Restricted Access and Isolation SOP",
+    "document_type": "SOP",
+    "machine_model": "CONVEYOR-300",
+    "section": "Section 3 - Restricted Access Governance",
+    "plant": "CHENNAI",
+    "access_level": "RESTRICTED",
+    "content_file": "document_10.md"
+  },
+  {
+    "title": "MIXER-150 General Inspection Manual",
+    "document_type": "MANUAL",
+    "machine_model": "MIXER-150",
+    "section": "Section 1 - External Condition Inspection",
+    "plant": "CHENNAI",
+    "access_level": "GENERAL",
+    "content_file": "document_11.md"
+  },
+  {
+    "title": "MIXER-150 Restricted Maintenance Safety SOP",
+    "document_type": "SOP",
+    "machine_model": "MIXER-150",
+    "section": "Section 2 - Restricted Maintenance Governance",
+    "plant": "PUNE",
+    "access_level": "RESTRICTED",
+    "content_file": "document_12.md"
+  }
+]

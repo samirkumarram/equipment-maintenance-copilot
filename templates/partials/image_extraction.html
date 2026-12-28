@@ -1,0 +1,23 @@
+<div class="result-card">
+    <h4>Image Extraction Results</h4>
+
+    <p>
+        <strong>Machine Model:</strong>
+        {{ extraction.machine_model or "Not detected" }}
+    </p>
+
+    <p>
+        <strong>Fault Code:</strong>
+        {{ extraction.fault_code or "Not detected" }}
+    </p>
+
+    <p>
+        <strong>Confidence:</strong>
+        {{ extraction.confidence }}
+    </p>
+
+    <p>
+        <strong>Explanation:</strong>
+        {{ extraction.explanation }}
+    </p>
+</div>

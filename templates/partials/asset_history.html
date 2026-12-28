@@ -1,0 +1,62 @@
+<section class="answer-panel">
+    <h2>Asset History</h2>
+
+    <p><strong>Asset ID:</strong> {{ history.asset_id }}</p>
+    <p><strong>Machine Model:</strong> {{ history.machine_model }}</p>
+    <p><strong>Plant:</strong> {{ history.plant }}</p>
+
+    <h3>Recent Faults</h3>
+    {% if history.recent_fault_codes %}
+        <ul>
+            {% for fault in history.recent_fault_codes %}
+                <li>{{ fault }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No recent faults recorded.</p>
+    {% endif %}
+
+    {% if repeated_faults %}
+        <h3>Repeat Failure Alert</h3>
+        {% for code, count in repeated_faults.items() %}
+            <p>
+                Fault <strong>{{ code }}</strong> appears
+                <strong>{{ count }} times</strong> in the available history.
+            </p>
+        {% endfor %}
+        <p>
+            Suggested root-cause check: review previous work orders and
+            inspect the related component, sensor feedback and wiring.
+        </p>
+    {% else %}
+        <p>No repeated fault codes detected in the available history.</p>
+    {% endif %}
+
+    <h3>Previous Work Orders</h3>
+    {% if history.past_work_orders %}
+        <ul>
+            {% for work_order in history.past_work_orders %}
+                <li>
+                    {{ work_order.work_order_id }} —
+                    {{ work_order.description }} ({{ work_order.status }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No previous work orders recorded.</p>
+    {% endif %}
+
+    <h3>Open Jobs</h3>
+    {% if history.open_jobs %}
+        <ul>
+            {% for job in history.open_jobs %}
+                <li>
+                    {{ job.work_order_id }} —
+                    {{ job.description }} ({{ job.status }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No open jobs.</p>
+    {% endif %}
+</section>

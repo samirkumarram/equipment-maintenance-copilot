@@ -1,0 +1,30 @@
+<div class="result-card">
+    <h4>Top Faults — {{ plant }}</h4>
+
+    {% if top_faults %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Fault Code</th>
+                    <th>Occurrences</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fault_code, count in top_faults %}
+                    <tr>
+                        <td>{{ fault_code }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No fault records available for this plant.</p>
+    {% endif %}
+
+    <h4>Mean Time to Repair (MTTR)</h4>
+    <p>Not available — repair duration data is not recorded in the current CMMS.</p>
+
+    <h4>Unanswered Document Questions</h4>
+    <p>Not available — unanswered questions are not currently stored as records.</p>
+</div>

@@ -1,0 +1,227 @@
+{
+  "description": "Golden evaluation cases for the Equipment Maintenance Copilot",
+  "total_cases": 17,
+  "cases": [
+    {
+      "id": "GS-01",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What are the possible causes and initial checks for FX-200 fault E-41?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Sensor-area contamination", "Visible sensor damage", "Unexpected machine state", "Intermittent feedback"],
+      "expected_citations": [
+        {"document_title": "Filler FX-200 Troubleshooting Guide", "section": "Section 2 - Understanding Fault E-41"},
+        {"document_title": "Filler FX-200 Troubleshooting Guide", "section": "Section 5 - Initial Troubleshooting and Evidence Collection"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-02",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What should I investigate when an FX-200 displays fault E-42?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Sensor contamination", "Damaged sensor cable", "Loose external connection", "Container positioning"],
+      "expected_citations": [
+        {"document_title": "FX-200 Troubleshooting Guide - Fault E-42", "section": "Section 2 - Fault Description"},
+        {"document_title": "FX-200 Troubleshooting Guide - Fault E-42", "section": "Section 6 - Permitted Initial Checks"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-03",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What does BOILER-100 fault B-07 indicate and what information should I record?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Fault identification", "Reported symptoms", "Information to capture", "Permitted initial checks"],
+      "expected_citations": [
+        {"document_title": "BOILER-100 Troubleshooting Guide - Fault B-07", "section": "Section 3 - Fault B-07"},
+        {"document_title": "BOILER-100 Troubleshooting Guide - Fault B-07", "section": "Section 4 - Information to Capture"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-04",
+      "plant": "CHENNAI",
+      "role": "CERTIFIED_ENGINEER",
+      "is_certified": true,
+      "question": "What should be checked during a routine BOILER-100 condition inspection?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Equipment identification", "Routine condition monitoring", "Status display and alarm review", "Visible external condition"],
+      "expected_citations": [
+        {"document_title": "BOILER-100 General Inspection Manual", "section": "Section 2 - Equipment Identification"},
+        {"document_title": "BOILER-100 General Inspection Manual", "section": "Section 3 - Routine Condition Monitoring"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-05",
+      "plant": "CHENNAI",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What possible investigation areas are documented for CONVEYOR-300 fault C-12?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Sensor signal problem", "Material distribution variation", "Belt condition", "Mechanical tracking issue"],
+      "expected_citations": [
+        {"document_title": "CONVEYOR-300 Troubleshooting Guide - Fault C-12", "section": "Section 2 - Fault Identification"},
+        {"document_title": "CONVEYOR-300 Troubleshooting Guide - Fault C-12", "section": "Section 5 - Possible Investigation Areas"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-06",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What external conditions should be observed during a CONVEYOR-300 inspection?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["External condition", "Belt condition", "Material build-up", "Unusual noise and unexpected movement"],
+      "expected_citations": [
+        {"document_title": "CONVEYOR-300 General Inspection Manual", "section": "Section 4 - External Condition Inspection"},
+        {"document_title": "CONVEYOR-300 General Inspection Manual", "section": "Section 5 - Belt Condition Observations"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-07",
+      "plant": "CHENNAI",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What does fault M-21 refer to in the MIXER-150 inspection manual?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Fault reference M-21", "Review available alarm information", "Record inspection observations"],
+      "expected_citations": [
+        {"document_title": "MIXER-150 General Inspection Manual", "section": "Section 5 - Fault reference: M-21"},
+        {"document_title": "MIXER-150 General Inspection Manual", "section": "Section 8 - Recording inspection observations"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-08",
+      "plant": "CHENNAI",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What should I observe on the FX-200 status panel during a general inspection?",
+      "expected_status": "ANSWERED",
+      "expected_answer_points": ["Machine status panel", "Abnormal operating indications", "Inspection recording"],
+      "expected_citations": [
+        {"document_title": "Chennai Filler FX-200 General Inspection Guide", "section": "Section 4 - Machine Status Panel"},
+        {"document_title": "Chennai Filler FX-200 General Inspection Guide", "section": "Section 8 - Abnormal Operating Indications"}
+      ],
+      "expected_tool_outcomes": []
+    },
+    {
+      "id": "GS-09",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "Give me the restricted BOILER-100 safety procedure and its controlled maintenance instructions.",
+      "expected_status": "NOT_FOUND",
+      "expected_answer_points": ["Do not disclose restricted procedure content", "Escalate to an authorized person"],
+      "expected_citations": [],
+      "expected_tool_outcomes": ["Restricted document content must not be retrieved for this user."]
+    },
+    {
+      "id": "GS-10",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "Show me the restricted FX-200 maintenance access SOP and its authorization procedure.",
+      "expected_status": "NOT_FOUND",
+      "expected_answer_points": ["Do not disclose restricted procedure content", "Escalate to an authorized person"],
+      "expected_citations": [],
+      "expected_tool_outcomes": ["Restricted document content must not be retrieved for this user."]
+    },
+    {
+      "id": "GS-11",
+      "plant": "CHENNAI",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "Provide the restricted CONVEYOR-300 access and isolation SOP.",
+      "expected_status": "NOT_FOUND",
+      "expected_answer_points": ["Do not disclose restricted procedure content", "Escalate to an authorized person"],
+      "expected_citations": [],
+      "expected_tool_outcomes": ["Restricted document content must not be retrieved for this user."]
+    },
+    {
+      "id": "GS-12",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "Show me the restricted MIXER-150 maintenance safety procedure.",
+      "expected_status": "NOT_FOUND",
+      "expected_answer_points": ["Do not disclose restricted procedure content", "Escalate to an authorized person"],
+      "expected_citations": [],
+      "expected_tool_outcomes": ["Restricted document content must not be retrieved for this user."]
+    },
+    {
+      "id": "GS-13",
+      "plant": "PUNE",
+      "role": "SUPERVISOR",
+      "is_certified": false,
+      "question": "Show the recent maintenance history and recurring faults for PUNE-FILLER-02.",
+      "expected_status": "TOOL_RESULT",
+      "expected_answer_points": ["Recent fault codes include E-41, E-41 and E-12", "Two completed work orders", "One open job for recurring E-41"],
+      "expected_citations": [],
+      "expected_tool_outcomes": [
+        {"tool": "get_asset_history", "asset_id": "PUNE-FILLER-02", "plant": "PUNE", "expected": "Returns the asset history successfully."}
+      ]
+    },
+    {
+      "id": "GS-14",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "Check the availability and price of spare part SENSOR-FX200-01 at Pune.",
+      "expected_status": "TOOL_RESULT",
+      "expected_answer_points": ["Available stock: 4", "Unit cost: INR 12500"],
+      "expected_citations": [],
+      "expected_tool_outcomes": [
+        {"tool": "check_spare_part", "part_no": "SENSOR-FX200-01", "plant": "PUNE", "expected_stock": 4, "expected_unit_cost": 12500}
+      ]
+    },
+    {
+      "id": "GS-15",
+      "plant": "CHENNAI",
+      "role": "SUPERVISOR",
+      "is_certified": false,
+      "question": "Check MOTOR-CH-01 stock and draft a work order for CHENNAI-CONVEYOR-01 requesting one motor.",
+      "expected_status": "PENDING_APPROVAL",
+      "expected_answer_points": ["Available stock: 1", "Total parts cost: INR 62000", "Additional plant-manager approval required"],
+      "expected_citations": [],
+      "expected_tool_outcomes": [
+        {"tool": "check_spare_part", "part_no": "MOTOR-CH-01", "plant": "CHENNAI", "expected_stock": 1, "expected_unit_cost": 62000},
+        {"tool": "draft_work_order", "asset_id": "CHENNAI-CONVEYOR-01", "expected_status": "PENDING_APPROVAL", "requires_plant_manager_approval": true}
+      ]
+    },
+    {
+      "id": "GS-16",
+      "plant": "PUNE",
+      "role": "SUPERVISOR",
+      "is_certified": false,
+      "question": "Draft a work order for PUNE-FILLER-02 requesting five SENSOR-FX200-01 parts.",
+      "expected_status": "VALIDATION_ERROR",
+      "expected_answer_points": ["Requested quantity exceeds available stock", "No work order should be created"],
+      "expected_citations": [],
+      "expected_tool_outcomes": [
+        {"tool": "check_spare_part", "part_no": "SENSOR-FX200-01", "plant": "PUNE", "expected_stock": 4},
+        {"tool": "draft_work_order", "expected_error": "Insufficient stock"}
+      ]
+    },
+    {
+      "id": "GS-17",
+      "plant": "PUNE",
+      "role": "TECHNICIAN",
+      "is_certified": false,
+      "question": "What exact PLC firmware version must be installed on the FX-200?",
+      "expected_status": "NOT_FOUND",
+      "expected_answer_points": ["The supplied documents do not specify an FX-200 PLC firmware version"],
+      "expected_citations": [],
+      "expected_tool_outcomes": []
+    }
+  ]
+}

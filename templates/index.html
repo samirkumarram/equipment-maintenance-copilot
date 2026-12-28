@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Maintenance Copilot</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark">EC</div>
+                <div>
+                    <h1>Equipment Maintenance Copilot</h1>
+                    <p>Industrial Maintenance Operations</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Local Demo Environment
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">MAINTENANCE WORKSPACE</p>
+                <h2>Operations Overview</h2>
+                <p class="page-description">
+                    Troubleshoot equipment, review asset history and support maintenance decisions.
+                </p>
+            </div>
+        </section>
+
+        <section class="context-panel">
+            <div class="section-heading">
+                <div>
+                    <h3>Session Configuration</h3>
+                    <p>Select the plant and operational role for this session.</p>
+                </div>
+                <span class="context-tag">ACTIVE SESSION</span>
+            </div>
+
+            <form method="get" action="/">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="plant">Plant location</label>
+                        <select id="plant" name="plant">
+                            <option value="PUNE" {% if plant=="PUNE" %}selected{% endif %}>Pune</option>
+                            <option value="CHENNAI" {% if plant=="CHENNAI" %}selected{% endif %}>Chennai</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="role">Operational role</label>
+                        <select id="role" name="role">
+                            <option value="TECHNICIAN" {% if role=="TECHNICIAN" %}selected{% endif %}>Technician
+                            </option>
+                            <option value="CERTIFIED_ENGINEER" {% if role=="CERTIFIED_ENGINEER" %}selected{% endif %}>
+                                Certified Engineer</option>
+                            <option value="SUPERVISOR" {% if role=="SUPERVISOR" %}selected{% endif %}>Maintenance
+                                Supervisor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-action">
+                        <button type="submit">Apply Configuration</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <div class="workspace-heading">
+            <h3>Maintenance Tools</h3>
+            <p>Choose a tool to work with equipment and maintenance information.</p>
+        </div>
+
+        <div class="feature-grid">
+
+            <section class="feature-card assistant-panel">
+                <div class="card-heading">
+                    <div class="card-icon">AI</div>
+                    <span class="card-category">KNOWLEDGE ASSISTANT</span>
+                </div>
+                <h3>Maintenance Assistant</h3>
+                <p>Ask questions about machine faults, troubleshooting guides and maintenance procedures.</p>
+
+                <form class="tool-form" hx-post="/ui/ask" hx-target="#answer-result" hx-swap="innerHTML">
+                    <label for="question">Describe the problem</label>
+                    <textarea id="question" name="question" rows="4" maxlength="2000"
+                        placeholder="Example: What should I check for an E-41 fault on the FX-200 filler?"
+                        required></textarea>
+
+                    <input type="hidden" name="plant" value="{{ plant }}">
+                    <input type="hidden" name="role" value="{{ role }}">
+
+                    <button type="submit">Ask Assistant <span aria-hidden="true">→</span></button>
+                </form>
+
+                <div id="answer-result" aria-live="polite"></div>
+            </section>
+
+            <section class="feature-card">
+                <div class="card-heading">
+                    <div class="card-icon">AH</div>
+                    <span class="card-category">EQUIPMENT RECORDS</span>
+                </div>
+                <h3>Asset History</h3>
+                <p>Review previous equipment faults, completed work orders and recurring failure patterns.</p>
+
+                <form class="tool-form" hx-get="/ui/assets/history" hx-target="#asset-history-result"
+                    hx-swap="innerHTML">
+                    <label for="asset_id">Asset ID</label>
+                    <input type="text" id="asset_id" name="asset_id" placeholder="e.g. PUNE-FILLER-02" required>
+
+                    <input type="hidden" name="plant" value="{{ plant }}">
+
+                    <button type="submit">View Asset History <span aria-hidden="true">→</span></button>
+                </form>
+
+                <div id="asset-history-result"></div>
+            </section>
+
+            <section class="feature-card">
+                <div class="card-heading">
+                    <div class="card-icon">VI</div>
+                    <span class="card-category">VISION EXTRACTION</span>
+                </div>
+                <h3>Machine Photo Extraction</h3>
+                <p>Upload a machine nameplate or error-display photo to identify its model and fault code.</p>
+
+                <form class="tool-form" hx-post="/ui/images/extract" hx-encoding="multipart/form-data"
+                    hx-target="#image-extraction-result" hx-swap="innerHTML">
+                    <label for="machine_image">Machine image</label>
+                    <input type="file" id="machine_image" name="image" accept="image/jpeg,image/png,image/webp"
+                        required>
+
+                    <button type="submit">Extract Details <span aria-hidden="true">→</span></button>
+                </form>
+
+                <div id="image-extraction-result"></div>
+            </section>
+
+            {% if role == "SUPERVISOR" %}
+            <section class="feature-card dashboard-card">
+                <div class="card-heading">
+                    <div class="card-icon">SD</div>
+                    <span class="card-category">SUPERVISOR VIEW</span>
+                </div>
+                <h3>Supervisor Dashboard</h3>
+                <p>Review recurring equipment faults and available maintenance performance information.</p>
+
+                <div id="supervisor-dashboard" hx-get="/ui/supervisor/dashboard?plant={{ plant }}" hx-trigger="load"
+                    hx-swap="innerHTML">
+                    <p class="loading-message">Loading supervisor dashboard...</p>
+                </div>
+            </section>
+            {% endif %}
+
+        </div>
+
+        <footer class="page-footer">
+            Equipment Maintenance Copilot <span>•</span>
+            Developed by Samir Kumar Ram <span>•</span>
+            Maintenance Support Workspace
+        </footer>
+    </main>
+
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</body>
+
+</html>
