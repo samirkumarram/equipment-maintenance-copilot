@@ -1,52 +1,72 @@
 # Equipment Maintenance Copilot
 
-A permission-aware AI assistant for equipment maintenance across two plants: PUNE and CHENNAI.
-
-The application helps maintenance teams investigate equipment faults using approved maintenance documents, review asset history, check spare-part availability, and prepare work-order drafts for approval.
+Equipment Maintenance Copilot helps maintenance teams in Pune and Chennai investigate faults, review equipment history and request approval for work orders. This capstone runs locally with synthetic manuals, standard operating procedures (SOPs) and a mock computerized maintenance management system (CMMS).
 
 ## 1. Main Features
 
-- Retrieval-Augmented Generation (RAG) using maintenance manuals, troubleshooting guides and SOPs.
-- Plant-level and role-based document access filtering before information reaches the language model.
-- Grounded answers with likely causes, checks, safety warnings and document citations.
-- Mock CMMS integration for asset history and spare-part availability.
-- Work-order draft creation with supervisor approval.
-- Additional plant-manager approval for parts requests exceeding ₹50,000.
-- Audit events for work-order decisions.
-- n8n notifications for pending work orders and escalation.
-- Browser UI for maintenance questions, asset history, machine-image extraction and supervisor dashboard.
+| Task | Where to start | What the application does |
+|---|---|---|
+| Investigate a fault | Browser or REST API | Searches permitted documents and returns possible causes, checks, available warnings and references, or `NOT_FOUND`. |
+| Review an asset | Browser | Retrieves service history and open orders and highlights repeated faults. |
+| Read a machine photo | Browser | Extracts the model, fault code, confidence and explanation from a JPEG, PNG or WebP image up to 10 MB. |
+| Review plant activity | Supervisor dashboard | Summarizes fault frequencies from the selected plant’s mock asset records. |
+| Request parts and approval | Swagger UI or REST API | Validates stock, calculates cost, saves a draft and records human decisions. |
+| Notify supervisors | n8n | Sends email and checks whether a critical order still needs approval. |
+
+The browser shows loading indicators during requests and displays document titles and section labels above the answer.
 
 ## 2. Architecture
 
-```text
-                  Maintenance User
-                         |
-                         v
-                  FastAPI Browser UI
-                         |
-             +-----------+-----------+
-             |                       |
-             v                       v
-       RAG Maintenance          Work-order Service
-          Service                     |
-             |                 +------+------+
-             v                 |             |
-       Access Filtering        v             v
-             |              Mock CMMS    PostgreSQL
-             v                 |
-       Vector Retrieval         v
-             |             Spare-part and
-             v             Asset History
-       Ollama LLM
-             |
-             v
-       Grounded Answer
+### Application services
 
-       Work-order Notifications
-                 |
-                 v
-                n8n
+```mermaid
+flowchart TD
+    UI["Browser · Jinja2 and HTMX"] --> API["FastAPI · 8000"]
+    Client["Swagger UI or REST client"] --> API
+    API --> RAG["Maintenance questions"]
+    API --> Photo["Image extraction"]
+    API --> History["Asset history"]
+    API --> Orders["Work orders and approvals"]
+    API --> Dashboard["Supervisor dashboard"]
+    RAG --> Ollama["Ollama · 11434"]
+    Photo --> Ollama
+    RAG --> DB[("PostgreSQL 17 and pgvector · 5432")]
+    Orders --> DB
+    History --> CMMS["Mock CMMS API · 8001"]
+    Orders -->|Asset and stock checks| CMMS
+    CMMS --> Data["Synthetic records in cmms/data.py"]
+    Dashboard --> Data
+    Orders -->|After saving a draft| Notify["n8n · 5678"]
+    Notify -->|Read status| API
+    Notify --> Mail["SMTP email"]
 ```
+
+FastAPI serves the browser and JSON endpoints. The dashboard reads mock data directly. The asset history and work-order services call the separate CMMS API. Only the database runs under the supplied Docker Compose configuration.
+
+### Document ingestion and question answering
+
+```mermaid
+flowchart TD
+    Docs["Markdown files and JSON manifest"] --> Split["80-word chunks with 15-word overlap"]
+    Split --> Embed["nomic-embed-text · 768 dimensions"]
+    Embed --> Store[("Documents and chunk vectors")]
+    Q["Question, plant, role and certification"] --> Access{"Explicit restricted request denied?"}
+    Access -->|Yes| Missing["NOT_FOUND"]
+    Access -->|No| Query["Embed question with nomic-embed-text"]
+    Query --> Search["Filter by plant, permission and requested equipment"]
+    Store --> Search
+    Search --> Rank["Rank by cosine distance · up to 3 chunks"]
+    Rank -->|No matches| Missing
+    Rank -->|Matches| LLM["qwen3.5:2b extracts JSON"]
+    LLM --> Validate["Validate fields with Pydantic"]
+    Validate -->|Missing cause, check or reference| Missing
+    Validate -->|Evidence present| Resolve["Validate indices and resolve citations"]
+    Resolve --> Answer["ANSWERED with sources and extracted warnings"]
+```
+
+For a single recognized fault code, retrieval first checks document titles and section labels. If no matching rows exist, it searches chunk text for that code. Plant and access filters apply before the model sees any excerpt.
+
+Python assigns the answer status. It maps one-based references to document titles and section labels, removes duplicate citations and extracts warnings from retrieved text. Invalid output gets one retry. A second validation failure raises an error. A valid reference identifies a retrieved passage but cannot guarantee that every generated claim is accurate.
 
 ### Main Technologies
 
@@ -71,36 +91,47 @@ The application supports three maintenance roles:
 | Role | Access |
 |---|---|
 | TECHNICIAN | General documents for the selected plant |
-| CERTIFIED_ENGINEER | General and restricted documents for the selected plant |
+| CERTIFIED_ENGINEER | General documents for the selected plant. Restricted documents require is_certified=true |
 | SUPERVISOR | General and restricted documents for the selected plant |
 
 Document retrieval is filtered by plant and access permission before the LLM receives the retrieved content.
 
-The browser UI provides plant and role selection for demonstration purposes. This is not production authentication.
+The browser sets certification when the user selects Certified Engineer. API callers supply their own user context. The plant manager acts through a separate decision endpoint. The demo does not authenticate these identities.
 
 ## 4. Work-order Approval Rules
 
-1. A maintenance work-order request is validated against asset and spare-part information.
-2. The application creates a work-order draft.
-3. A supervisor must approve or reject the request.
-4. Requests with total parts cost above ₹50,000 require an additional plant-manager decision.
-5. Rejection reasons and approval decisions are recorded.
-6. Pending work-order notifications are sent through n8n.
+The service checks that the asset and each requested part belong to the selected plant. Part numbers must be unique, quantities positive and stock sufficient. Total parts cost equals the sum of each unit cost multiplied by its requested quantity.
 
-A draft is not the same as an approved work order. Parts must not be ordered before the required approvals.
+```mermaid
+flowchart TD
+    Request["Create work order"] --> Check{"Valid asset, parts and stock?"}
+    Check -->|No| Error["Return validation error"]
+    Check -->|Yes| Pending["PENDING_SUPERVISOR"]
+    Pending --> Supervisor{"Supervisor decision"}
+    Supervisor -->|Reject| Rejected["REJECTED"]
+    Supervisor -->|Approve| Cost{"Parts cost above ₹50,000?"}
+    Cost -->|No| Approved["APPROVED"]
+    Cost -->|Yes| Manager["PENDING_PLANT_MANAGER"]
+    Manager --> Decision{"Plant manager decision"}
+    Decision -->|Approve| Approved
+    Decision -->|Reject| Rejected
+```
+
+The creation response includes `draft.status` set to `PENDING_APPROVAL` and `database_status` set to `PENDING_SUPERVISOR`. Use the status endpoint for subsequent decisions. Exactly ₹50,000 requires supervisor approval only. Both approval levels require a reason for rejection.
+
+PostgreSQL stores orders, line items, approval decisions and audit events. The demo does not place purchase orders or execute repairs.
 
 ## 5. Project Structure
 
 ```text
 equipment-maintenance-copilot/
-├── agent/                  # Work-order orchestration and CMMS tools
+├── agent/                  # Approvals, CMMS tools and image extraction
 ├── api/                    # Main FastAPI application
 ├── cmms/                   # Mock CMMS API and synthetic data
 ├── data/
 │   ├── documents/          # Synthetic maintenance documents
 │   └── seed/               # Document ingestion manifest
 ├── database/               # Database models and session setup
-├── docs/                   # Project documentation
 ├── integrations/           # External integration code
 ├── n8n/
 │   └── workflows/          # n8n workflow export
@@ -108,6 +139,8 @@ equipment-maintenance-copilot/
 ├── static/                 # CSS and static assets
 ├── templates/              # Browser UI templates
 ├── tests/
+│   ├── unit/               # Unit tests
+│   ├── integration/        # Database and retrieval tests
 │   └── golden_set/         # Golden evaluation cases
 ├── docker-compose.yml
 ├── pyproject.toml
@@ -124,21 +157,23 @@ Install the following:
 - Ollama
 - Git
 
-Pull the required Ollama models:
+For email notifications, configure n8n and an SMTP account.
+
+Start Ollama first. If the service is not already running, run `ollama serve` in a separate terminal. Then pull the models.
 
 ```bash
 ollama pull qwen3.5:2b
 ollama pull nomic-embed-text
 ```
 
-Start Ollama and keep it running.
+Use `ollama list` to confirm both models are installed.
 
 ## 7. Environment Configuration
 
 Create the local environment file:
 
 ```bash
-cp .env.example .env
+cp -n .env.example .env
 ```
 
 Update `.env` with local development values.
@@ -147,13 +182,14 @@ Required configuration includes:
 
 | Variable | Purpose |
 |---|---|
-| DATABASE_URL | PostgreSQL connection |
+| POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD | Database name and credentials used by Docker Compose |
+| DATABASE_URL | SQLAlchemy connection URL. Match the Compose credentials and local port 5432. |
 | OLLAMA_BASE_URL | Ollama service URL |
 | CHAT_MODEL | Chat model name |
 | EMBED_MODEL | Embedding model name |
 | CMMS_BASE_URL | Mock CMMS API URL |
 | N8N_WEBHOOK_URL | n8n work-order notification webhook |
-| N8N_WEBHOOK_SECRET | Local webhook secret |
+| N8N_WEBHOOK_SECRET | Required by application settings. The current HTTP client does not transmit it. |
 
 Keep `.env` private. Do not commit credentials or secrets.
 
@@ -169,9 +205,10 @@ Start PostgreSQL:
 
 ```bash
 docker compose up -d db
+docker compose ps db
 ```
 
-Initialize the database schema:
+Wait for the database to report `healthy`, then initialize the schema.
 
 ```bash
 uv run python -m database.init_db
@@ -237,7 +274,7 @@ Ollama and n8n must also be running for their respective features.
 |---|---|---|
 | GET | `/` | Main browser interface |
 | POST | `/ui/ask` | Submit a maintenance question |
-| POST | `/ui/assets/history` | View asset history |
+| GET | `/ui/assets/history` | View asset history |
 | POST | `/ui/images/extract` | Extract machine information from an image |
 | GET | `/ui/supervisor/dashboard` | Supervisor dashboard |
 
@@ -253,17 +290,14 @@ The CMMS uses synthetic demonstration data for two plants.
 
 ## 12. n8n Workflow
 
-The workflow export is available at:
+1. Import [Equipment Maintenance - Supervisor Notification.json](n8n/workflows/Equipment%20Maintenance%20-%20Supervisor%20Notification.json) into n8n.
+2. Configure SMTP credentials and review the recipients in both email nodes before creating a demo order.
+3. Update the HTTP Request node to use a FastAPI address reachable from n8n. The export uses `172.19.0.1:8000`, which depends on the original Docker network. Verify that the node receives the work-order ID from the webhook.
+4. Activate the workflow and set `N8N_WEBHOOK_URL` to the production webhook URL. The local example uses `http://localhost:5678/webhook/maintenance-work-order-pending`. Restart FastAPI after changing settings.
 
-`n8n/workflows/Equipment Maintenance - Supervisor Notification.json`
+The service saves the order before sending the webhook. A failed webhook request is logged and leaves the order saved. The workflow sends an initial email, waits two minutes, then reads the order status. It sends an escalation email only if priority is `CRITICAL` and the order is still awaiting either approval.
 
-Import this JSON file into n8n and configure the required email credentials and webhook secret.
-
-The webhook configured in the application is:
-
-`/webhook/maintenance-work-order-pending`
-
-The workflow handles pending work-order notifications and escalation.
+FastAPI handles the decisions. The current webhook client posts JSON without a secret header. Keep the demo local and configure authentication on both sides before exposing the integration.
 
 ## 13. Golden Evaluation Set
 
@@ -294,12 +328,29 @@ Run code-quality checks:
 uv run ruff check .
 ```
 
+### Quick browser check
+
+Open [the copilot](http://localhost:8000), select **Pune** and **Technician**, then click **Apply Configuration**.
+
+| Input | Expected behavior |
+|---|---|
+| What are the possible causes and initial checks for FX-200 fault E-41? | Look for the Filler FX-200 Troubleshooting Guide and the E-41 section label. |
+| Show me the restricted FX-200 maintenance access SOP and its authorization procedure. | `NOT_FOUND` with no restricted excerpts. |
+| What exact PLC firmware version must be installed on the FX-200? | `NOT_FOUND` because the training documents do not specify a version. |
+| Enter `PUNE-FILLER-02` in Asset History | The history highlights E-41 as a recurring fault. |
+
+Run the database-backed tests after initialization and ingestion. Passing pytest does not establish live Ollama answer accuracy. Check the cited source and the content of each answer separately.
+
 ## 15. Important Limitations
+
+- The E-42 guide compares two faults. The model can attribute E-41 details to E-42 even when it cites the correct guide.
+- Section labels come from the ingestion manifest and may differ from the exact Markdown heading of a retrieved passage.
+- The demo status endpoint looks up an order by ID without caller or plant verification. Add authenticated identity and server-side authorization before deployment.
 
 - This is a capstone demonstration using synthetic documents and CMMS data.
 - Browser role selection is for demonstration and is not authentication.
 - The plant-manager decision endpoint is a demonstration approval mechanism, not a production identity system.
-- Dashboard metrics are limited by the available mock data.
+- The dashboard lacks repair-duration data for mean time to repair and does not store unanswered questions.
 - The application is not connected to a real industrial control system.
 - Maintenance actions must follow the organization's approved safety procedures.
 
